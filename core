@@ -1,0 +1,175 @@
+
+# Community Platform — Design Document
+
+## 1. User Stories
+
+### User Story 1: Register an Account
+As a visitor, I want to create an account so that I can join the community platform.
+
+### User Story 2: View Communities
+As a registered user, I want to view available communities so that I can find communities that interest me.
+
+### User Story 3: Search Communities
+As a registered user, I want to search communities by name so that I can quickly find a specific community.
+
+### User Story 4: View Community Details
+As a registered user, I want to view the details of a community so that I can understand its purpose before joining.
+
+### User Story 5: Create a Community
+As a registered user, I want to create a community so that I can bring people together around a shared interest.
+
+### User Story 6: Join a Community
+As a registered user, I want to join a community so that I can participate in its activities and discussions.
+
+### User Story 7: Publish a Post
+As a community member, I want to publish posts so that I can share information and ideas with other members.
+
+### User Story 8: Moderate a Community
+As a community moderator, I want to manage community posts and members so that the community remains safe and organized.
+
+## 2. Roles
+
+The platform has two levels of roles.
+
+### 2.1 Platform-Level Roles
+
+| Role | Responsibilities |
+|---|---|
+| Platform Administrator | Manages the entire platform, users, communities, and platform settings. |
+| Registered User | Can create communities, join communities, publish posts, and participate in discussions. |
+| Visitor | Can browse publicly available information and register for an account. |
+
+### 2.2 Community-Level Roles
+
+| Role | Responsibilities |
+|---|---|
+| Community Owner | Creates and manages a community, appoints moderators, and controls community settings. |
+| Community Moderator | Manages community posts, members, and discussions according to community rules. |
+| Community Member | Participates in discussions, publishes posts, and interacts with other members. |
+
+A user's platform role is separate from their role within an individual community.
+
+## 3. Entities
+
+The platform contains five core entities.
+
+### 3.1 User
+
+Represents a person registered on the platform.
+
+Fields:
+
+- id: string
+- name: string
+- email: string
+- passwordHash: string
+- platformRole: string
+- createdAt: Date
+
+### 3.2 Community
+
+Represents a group of people with a shared interest.
+
+Fields:
+
+- id: string
+- name: string
+- description: string
+- type: string
+- createdAt: Date
+
+### 3.3 Membership
+
+Represents a user's membership in a community.
+
+Fields:
+
+- id: string
+- userId: string
+- communityId: string
+- role: string
+- joinedAt: Date
+
+### 3.4 Post
+
+Represents content published within a community.
+
+Fields:
+
+- id: string
+- communityId: string
+- authorId: string
+- title: string
+- content: string
+- createdAt: Date
+
+### 3.5 Comment
+
+Represents a comment on a post.
+
+Fields:
+
+- id: string
+- postId: string
+- authorId: string
+- content: string
+- createdAt: Date
+
+## 4. API
+
+The API uses REST principles and returns JSON responses.
+
+The base URL is:
+
+/api
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | /api/communities | Retrieve all communities. |
+| GET | /api/communities?search=keyword | Search communities by name. |
+| GET | /api/communities/:id | Retrieve a community by its ID. |
+| POST | /api/communities | Create a new community. |
+
+### GET /api/communities
+
+Returns a list of communities.
+
+An optional search query parameter filters communities by name.
+
+Example:
+
+GET /api/communities?search=nairobi
+
+### GET /api/communities/:id
+
+Returns the community matching the supplied ID.
+
+If the community does not exist, the API returns HTTP 404 Not Found.
+
+### POST /api/communities
+
+Creates a new community.
+
+Request body:
+
+```json
+{
+  "name": "Nairobi Developers",
+  "description": "A community for software developers in Nairobi.",
+  "type": "technology"
+}
+```
+
+The server generates the community ID and creation date.
+
+A successful request returns HTTP 201 Created and the newly created community.
+
+## 5. Data Storage
+
+During Week 1, communities are stored in an in-memory array inside the CommunitiesService.
+
+The data is temporary and is lost when the server restarts.
+
+In a future version, MongoDB will replace the in-memory array.
+
+The controller will continue using the service methods, so the controller does not need to change when the storage implementation is replaced.
